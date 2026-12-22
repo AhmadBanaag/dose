@@ -1,0 +1,243 @@
+import { useEffect, useState } from 'react';
+import AddTaskModal from './components/AddTaskModal.jsx';
+import CreateProjectModal from './components/CreateProjectModal.jsx';
+import FiveMinuteModal from './components/FiveMinuteModal.jsx';
+import Sidebar from './components/Sidebar.jsx';
+import {
+  DEFAULT_SETTINGS,
+  INITIAL_CHALLENGES,
+  INITIAL_PROJECTS,
+} from './data/mockData.js';
+import DailyChallenges from './pages/DailyChallenges.jsx';
+import Home from './pages/Home.jsx';
+import MyProjects from './pages/MyProjects.jsx';
+import Progress from './pages/Progress.jsx';
+import Settings from './pages/Settings.jsx';
+
+function App() {
+  const [activePage, setActivePage] = useState('home');
+  const [challenges, setChallenges] = useState(INITIAL_CHALLENGES);
+  const [todayChallengeId, setTodayChallengeId] = useState(INITIAL_CHALLENGES[0].id);
+  const [projects, setProjects] = useState(INITIAL_PROJECTS);
+  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+
+  // Modal states
+  const [fiveMinuteItem, setFiveMinuteItem] = useState(null);
+  const [projectModalState, setProjectModalState] = useState({
+    isOpen: false,
+    project: null,
+  });
+  const [addTaskModalState, setAddTaskModalState] = useState({
+    isOpen: false,
+    projectId: null,
+  });
+
+  // Apply light/dark theme class to the root HTML element.
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', settings.theme === 'dark');
+  }, [settings.theme]);
+
+  const todayChallenge =
+    challenges.find((item) => item.id === todayChallengeId) || challenges[0];
+
+  // Derived progress stats computed from current in-memory state.
+  const completedChallenges = challenges.filter((c) => c.completed);
+  const completedTasks = projects.flatMap((p) =>
+    p.tasks.filter((t) => t.completed)
+  );
+  const totalMinutesSpent =
+    completedChallenges.reduce((sum, c) => sum + c.durationMinutes, 0) +
+    completedTasks.reduce((sum, t) => sum + t.estimatedMinutes, 0);
+
+  const handleToggleChallenge = (challengeId) => {
+    setChallenges((prev) =>
+      prev.map((item) =>
+        item.id === challengeId ? { ...item, completed: !item.completed } : item
+      )
+    );
+  };
+
+  // Cycle Today's Challenge forward through the mock challenge list.
+  const handleRerollTodayChallenge = (currentId) => {
+    if (challenges.length <= 1) return;
+    const currentIndex = challenges.findIndex((item) => item.id === currentId);
+    for (let offset = 1; offset < challenges.length; offset += 1) {
+      const candidate = challenges[(currentIndex + offset) % challenges.length];
+      if (!candidate.completed) {
+        setTodayChallengeId(candidate.id);
+        return;
+      }
+    }
+    const next = challenges[(currentIndex + 1) % challenges.length];
+    setTodayChallengeId(next.id);
+  };
+
+  // Swap a challenge card in-place with another random incomplete challenge.
+  const handleRerollChallengeCard = (challengeId) => {
+    setChallenges((prev) => {
+      const current = prev.find((c) => c.id === challengeId);
+      const incompletePool = prev.filter(
+        (c) => c.id !== challengeId && !c.completed
+      );
+      if (!current || incompletePool.length === 0) return prev;
+      const replacement =
+        incompletePool[Math.floor(Math.random() * incompletePool.length)];
+
+      return prev.map((item) => {
+        if (item.id === challengeId) {
+          return {
+            ...replacement,
+            id: current.id,
+            completed: false,
+          };
+        }
+        if (item.id === replacement.id) {
+          return {
+            ...current,
+            id: replacement.id,
+          };
+        }
+        return item;
+      });
+    });
+  };
+
+  const handleToggleTask = (projectId, taskId) => {
+    setProjects((prev) =>
+      prev.map((project) =>
+        project.id === projectId
+          ? {
+              ...project,
+              tasks: project.tasks.map((task) =>
+                task.id === taskId
+                  ? { ...task, completed: !task.completed }
+                  : task
+              ),
+            }
+          : project
+      )
+    );
+  };
+
+  const handleSaveProject = (projectData) => {
+    setProjects((prev) => {
+      const exists = prev.some((p) => p.id === projectData.id);
+      if (exists) {
+        return prev.map((p) =>
+          p.id === projectData.id ? { ...p, ...projectData } : p
+        );
+      }
+      return [{ ...projectData, tasks: [] }, ...prev];
+    });
+  };
+
+  const handleAddTask = (projectId, newTask) => {
+    setProjects((prev) =>
+      prev.map((project) =>
+        project.id === projectId
+          ? { ...project, tasks: [...project.tasks, newTask] }
+          : project
+      )
+    );
+  };
+
+  const handleUpdateSettings = (partial) => {
+    setSettings((prev) => ({ ...prev, ...partial }));
+  };
+
+  return (
+    <div className="h-screen w-screen flex overflow-hidden bg-[#f8f7f4] dark:bg-[#111114] text-[#1e1d22] dark:text-[#f3f2f5] transition-colors duration-200">
+      <Sidebar activePage={activePage} onNavigate={setActivePage} />
+
+      <main className="flex-1 h-full overflow-y-auto overflow-x-hidden px-6 py-7 lg:px-10 lg:py-8">
+        {activePage === 'home' && (
+          <Home
+            todayChallenge={todayChallenge}
+            onToggleChallenge={handleToggleChallenge}
+            onRerollTodayChallenge={handleRerollTodayChallenge}
+            projects={projects}
+            challengesCompletedCount={completedChallenges.length}
+            projectTasksCompletedCount={completedTasks.length}
+            totalMinutesSpent={totalMinutesSpent}
+            onToggleTask={handleToggleTask}
+            onStartFiveMinute={setFiveMinuteItem}
+            onOpenCreateProject={() =>
+              setProjectModalState({ isOpen: true, project: null })
+            }
+            onOpenAddTask={() =>
+              setAddTaskModalState({
+                isOpen: true,
+                projectId: projects[0]?.id || null,
+              })
+            }
+            onNavigate={setActivePage}
+          />
+        )}
+
+        {activePage === 'challenges' && (
+          <DailyChallenges
+            challenges={challenges}
+            onToggleChallenge={handleToggleChallenge}
+            onRerollChallenge={handleRerollChallengeCard}
+            onStartFiveMinute={setFiveMinuteItem}
+          />
+        )}
+
+        {activePage === 'projects' && (
+          <MyProjects
+            projects={projects}
+            onOpenCreateProject={() =>
+              setProjectModalState({ isOpen: true, project: null })
+            }
+            onOpenEditProject={(project) =>
+              setProjectModalState({ isOpen: true, project })
+            }
+            onOpenAddTask={(projectId) =>
+              setAddTaskModalState({ isOpen: true, projectId })
+            }
+            onToggleTask={handleToggleTask}
+            onStartFiveMinute={setFiveMinuteItem}
+          />
+        )}
+
+        {activePage === 'progress' && (
+          <Progress
+            challengesCompletedCount={completedChallenges.length}
+            projectTasksCompletedCount={completedTasks.length}
+            totalMinutesSpent={totalMinutesSpent}
+          />
+        )}
+
+        {activePage === 'settings' && (
+          <Settings
+            settings={settings}
+            onUpdateSettings={handleUpdateSettings}
+          />
+        )}
+      </main>
+
+      {/* Modals */}
+      <FiveMinuteModal
+        item={fiveMinuteItem}
+        onClose={() => setFiveMinuteItem(null)}
+      />
+
+      <CreateProjectModal
+        isOpen={projectModalState.isOpen}
+        initialProject={projectModalState.project}
+        onClose={() => setProjectModalState({ isOpen: false, project: null })}
+        onSave={handleSaveProject}
+      />
+
+      <AddTaskModal
+        isOpen={addTaskModalState.isOpen}
+        projects={projects}
+        defaultProjectId={addTaskModalState.projectId}
+        onClose={() => setAddTaskModalState({ isOpen: false, projectId: null })}
+        onAddTask={handleAddTask}
+      />
+    </div>
+  );
+}
+
+export default App;

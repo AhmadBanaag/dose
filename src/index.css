@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+/* Enable class-based dark mode switching with Tailwind CSS v4 */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Segoe UI", "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --color-dose-50: #f4f2fe;
+  --color-dose-100: #e9e5fd;
+  --color-dose-200: #d5cefb;
+  --color-dose-400: #9587f2;
+  --color-dose-500: #6d5ce7;
+  --color-dose-600: #5b4bd6;
+  --color-dose-700: #4c3db8;
+  --color-warm-bg: #f8f7f4;
+  --color-warm-surface: #ffffff;
+  --color-warm-subtle: #f1efe9;
+  --color-warm-border: #e7e4dc;
+  --color-ink: #1e1d22;
+  --color-ink-muted: #686672;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans);
+    background-color: #f8f7f4;
+    color: #1e1d22;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  .dark body,
+  .dark #root {
+    background-color: #111114;
+    color: #f3f2f5;
+  }
+
+  /* Subtle, calm scrollbars suited for Windows desktop */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(120, 118, 130, 0.28) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: rgba(120, 118, 130, 0.28);
+    border-radius: 9999px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(120, 118, 130, 0.45);
+  }
+}
+
+/* Reusable soft desktop elevation */
+.dose-card {
+  box-shadow: 0 1px 2px rgba(20, 18, 30, 0.04), 0 4px 16px rgba(20, 18, 30, 0.025);
+}
+
+.dark .dose-card {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+}
+
+/* Gentle fade transition when switching views or opening modals */
+@keyframes dose-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-dose-in {
+  animation: dose-fade-in 180ms ease-out;
+}
