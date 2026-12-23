@@ -3,15 +3,15 @@ function Header({ eyebrow, title, description, action }) {
     <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
       <div className="min-w-0">
         {eyebrow && (
-          <p className="text-xs font-medium text-[#686672] dark:text-[#9a98a5] mb-1.5">
+          <p className="text-xs font-medium text-muted-foreground mb-1.5">
             {eyebrow}
           </p>
         )}
-        <h2 className="text-2xl font-semibold tracking-tight text-[#1e1d22] dark:text-[#f3f2f5]">
+        <h2 className="text-2xl font-semibold tracking-tight text-foreground">
           {title}
         </h2>
         {description && (
-          <p className="mt-1.5 text-sm text-[#686672] dark:text-[#9a98a5] leading-relaxed max-w-2xl">
+          <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed max-w-2xl">
             {description}
           </p>
         )}

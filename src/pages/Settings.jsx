@@ -7,27 +7,24 @@ function ToggleRow({ title, description, checked, onChange, badge }) {
     <div className="flex items-center justify-between gap-4 py-3">
       <div>
         <div className="flex items-center gap-2">
-          <p className="text-sm font-medium text-[#1e1d22] dark:text-[#f3f2f5]">
-            {title}
-          </p>
+          <p className="text-sm font-medium text-foreground">{title}</p>
           {badge && (
-            <span className="text-[10.5px] font-medium px-2 py-0.5 rounded-full bg-[#f3f1ec] dark:bg-[#24242d] text-[#686672] dark:text-[#9a98a5]">
+            <span className="text-[10.5px] font-medium px-2 py-0.5 rounded-full bg-surface-subtle text-muted-foreground">
               {badge}
             </span>
           )}
         </div>
-        <p className="text-xs text-[#686672] dark:text-[#9a98a5] mt-0.5">
-          {description}
-        </p>
+        <p className="text-xs text-muted-foreground mt-0.5">{description}</p>
       </div>
 
       <button
         type="button"
         role="switch"
         aria-checked={checked}
+        aria-label={title}
         onClick={() => onChange(!checked)}
         className={`relative w-10 h-6 rounded-full transition-colors duration-150 shrink-0 cursor-pointer ${
-          checked ? 'bg-[#6d5ce7]' : 'bg-[#d8d4cb] dark:bg-[#383846]'
+          checked ? 'bg-primary' : 'bg-input-border'
         }`}
       >
         <span
@@ -55,26 +52,27 @@ function Settings({ settings, onUpdateSettings }) {
     <div className="animate-dose-in max-w-3xl mx-auto space-y-5">
       <Header
         title="Settings"
-        description="Preferences are stored in temporary frontend state during Phase 2 and reset on reload."
+        description="Changes stay in memory for now and reset when the app reloads."
       />
 
       {/* Appearance */}
-      <section className="dose-card rounded-2xl bg-white dark:bg-[#19191f] border border-[#e7e4dc] dark:border-[#2a2a33] p-6">
-        <h3 className="text-sm font-semibold text-[#1e1d22] dark:text-[#f3f2f5] mb-1">
+      <section className="dose-card rounded-2xl bg-surface border border-border p-6">
+        <h3 className="text-sm font-semibold text-foreground mb-1">
           Appearance
         </h3>
-        <p className="text-xs text-[#686672] dark:text-[#9a98a5] mb-4">
-          Choose the theme that feels easiest on your eyes.
+        <p className="text-xs text-muted-foreground mb-4">
+          Pick light or dark mode.
         </p>
 
         <div className="grid grid-cols-2 gap-3 max-w-sm">
           <button
             type="button"
+            aria-pressed={settings.theme === 'light'}
             onClick={() => onUpdateSettings({ theme: 'light' })}
             className={`flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border text-sm font-medium transition-colors cursor-pointer ${
               settings.theme === 'light'
-                ? 'bg-[#f4f2fe] border-[#6d5ce7] text-[#5b4bd6]'
-                : 'bg-[#fbfaf8] dark:bg-[#22222a] border-[#e7e4dc] dark:border-[#30303b] text-[#52505b] dark:text-[#c7c5d1]'
+                ? 'bg-primary-soft border-primary text-primary-soft-text'
+                : 'bg-input border-border text-foreground/80 hover:bg-surface-subtle'
             }`}
           >
             <SunIcon className="w-4 h-4" />
@@ -83,11 +81,12 @@ function Settings({ settings, onUpdateSettings }) {
 
           <button
             type="button"
+            aria-pressed={settings.theme === 'dark'}
             onClick={() => onUpdateSettings({ theme: 'dark' })}
             className={`flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border text-sm font-medium transition-colors cursor-pointer ${
               settings.theme === 'dark'
-                ? 'bg-[#6d5ce7]/20 border-[#8b7cf6] text-[#c7bffd]'
-                : 'bg-[#fbfaf8] dark:bg-[#22222a] border-[#e7e4dc] dark:border-[#30303b] text-[#52505b] dark:text-[#c7c5d1]'
+                ? 'bg-primary-soft border-primary text-primary-soft-text'
+                : 'bg-input border-border text-foreground/80 hover:bg-surface-subtle'
             }`}
           >
             <MoonIcon className="w-4 h-4" />
@@ -97,27 +96,31 @@ function Settings({ settings, onUpdateSettings }) {
       </section>
 
       {/* Daily Challenges preferences */}
-      <section className="dose-card rounded-2xl bg-white dark:bg-[#19191f] border border-[#e7e4dc] dark:border-[#2a2a33] p-6 space-y-5">
+      <section className="dose-card rounded-2xl bg-surface border border-border p-6 space-y-5">
         <div>
-          <h3 className="text-sm font-semibold text-[#1e1d22] dark:text-[#f3f2f5] mb-1">
+          <h3 className="text-sm font-semibold text-foreground mb-1">
             Daily Challenges
           </h3>
-          <p className="text-xs text-[#686672] dark:text-[#9a98a5]">
-            Tune the pace and topics you prefer to see.
+          <p className="text-xs text-muted-foreground">
+            Choose your default pace and topics.
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-[#52505b] dark:text-[#b8b6c3] mb-1.5">
+            <label
+              htmlFor="pref-difficulty"
+              className="block text-xs font-medium text-foreground/80 mb-1.5"
+            >
               Preferred difficulty
             </label>
             <select
+              id="pref-difficulty"
               value={settings.preferredDifficulty}
               onChange={(e) =>
                 onUpdateSettings({ preferredDifficulty: e.target.value })
               }
-              className="w-full rounded-lg border border-[#dedad1] dark:border-[#32323e] bg-[#fbfaf8] dark:bg-[#131318] px-3 py-2 text-sm text-[#1e1d22] dark:text-[#f3f2f5] focus:outline-none focus:ring-2 focus:ring-[#6d5ce7]/40"
+              className="w-full rounded-lg border border-input-border bg-input px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring/40"
             >
               {DIFFICULTIES.map((diff) => (
                 <option key={diff} value={diff}>
@@ -128,15 +131,19 @@ function Settings({ settings, onUpdateSettings }) {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#52505b] dark:text-[#b8b6c3] mb-1.5">
+            <label
+              htmlFor="pref-duration"
+              className="block text-xs font-medium text-foreground/80 mb-1.5"
+            >
               Preferred challenge duration
             </label>
             <select
+              id="pref-duration"
               value={settings.preferredDuration}
               onChange={(e) =>
                 onUpdateSettings({ preferredDuration: e.target.value })
               }
-              className="w-full rounded-lg border border-[#dedad1] dark:border-[#32323e] bg-[#fbfaf8] dark:bg-[#131318] px-3 py-2 text-sm text-[#1e1d22] dark:text-[#f3f2f5] focus:outline-none focus:ring-2 focus:ring-[#6d5ce7]/40"
+              className="w-full rounded-lg border border-input-border bg-input px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring/40"
             >
               <option value="5 min">5 minutes</option>
               <option value="10 min">10 minutes</option>
@@ -147,7 +154,7 @@ function Settings({ settings, onUpdateSettings }) {
         </div>
 
         <div>
-          <p className="text-xs font-medium text-[#52505b] dark:text-[#b8b6c3] mb-2">
+          <p className="text-xs font-medium text-foreground/80 mb-2">
             Enabled categories
           </p>
           <div className="flex flex-wrap gap-2">
@@ -157,11 +164,12 @@ function Settings({ settings, onUpdateSettings }) {
                 <button
                   key={category}
                   type="button"
+                  aria-pressed={enabled}
                   onClick={() => toggleCategory(category)}
                   className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
                     enabled
-                      ? 'bg-[#f4f2fe] border-[#cfc7fb] text-[#5b4bd6] dark:bg-[#6d5ce7]/20 dark:border-[#6d5ce7]/50 dark:text-[#bfb6fc]'
-                      : 'bg-transparent border-[#e2dfd7] dark:border-[#2e2e39] text-[#7c7985] dark:text-[#868392]'
+                      ? 'bg-primary-soft border-primary-soft-border text-primary-soft-text'
+                      : 'bg-transparent border-border text-muted-foreground hover:bg-surface-subtle'
                   }`}
                 >
                   {category}
@@ -173,21 +181,21 @@ function Settings({ settings, onUpdateSettings }) {
       </section>
 
       {/* General */}
-      <section className="dose-card rounded-2xl bg-white dark:bg-[#19191f] border border-[#e7e4dc] dark:border-[#2a2a33] p-6">
-        <h3 className="text-sm font-semibold text-[#1e1d22] dark:text-[#f3f2f5] mb-2">
+      <section className="dose-card rounded-2xl bg-surface border border-border p-6">
+        <h3 className="text-sm font-semibold text-foreground mb-2">
           General
         </h3>
-        <div className="divide-y divide-[#f0ede6] dark:divide-[#26262f]">
+        <div className="divide-y divide-border-subtle">
           <ToggleRow
             title="Start DOSE with Windows"
-            description="Launch DOSE quietly when you sign in to your desktop."
+            description="Open DOSE when Windows starts."
             checked={settings.startWithWindows}
             onChange={(value) => onUpdateSettings({ startWithWindows: value })}
             badge="Visual only"
           />
           <ToggleRow
             title="Desktop notifications"
-            description="Show gentle reminders when you want a small nudge."
+            description="Show desktop reminders."
             checked={settings.desktopNotifications}
             onChange={(value) =>
               onUpdateSettings({ desktopNotifications: value })
@@ -198,28 +206,27 @@ function Settings({ settings, onUpdateSettings }) {
       </section>
 
       {/* About */}
-      <section className="dose-card rounded-2xl bg-white dark:bg-[#19191f] border border-[#e7e4dc] dark:border-[#2a2a33] p-6">
-        <h3 className="text-sm font-semibold text-[#1e1d22] dark:text-[#f3f2f5] mb-3">
+      <section className="dose-card rounded-2xl bg-surface border border-border p-6">
+        <h3 className="text-sm font-semibold text-foreground mb-3">
           About DOSE
         </h3>
-        <div className="space-y-2 text-sm text-[#55535e] dark:text-[#b4b2bf]">
-          <p className="italic text-[#5b4bd6] dark:text-[#bfb6fc]">
+        <div className="space-y-2 text-sm text-foreground/80">
+          <p className="italic text-primary-soft-text">
             “A little task. A little progress. Every day.”
           </p>
-          <p className="text-xs leading-relaxed text-[#686672] dark:text-[#9a98a5]">
-            DOSE is a calm desktop productivity companion that helps turn
-            overwhelming responsibilities into small, achievable steps.
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            DOSE turns overwhelming work into small, achievable steps.
           </p>
-          <div className="pt-2 flex flex-wrap gap-x-6 gap-y-1 text-xs text-[#686672] dark:text-[#9a98a5]">
+          <div className="pt-2 flex flex-wrap gap-x-6 gap-y-1 text-xs text-muted-foreground">
             <span>
               Version:{' '}
-              <strong className="font-medium text-[#1e1d22] dark:text-[#f3f2f5]">
+              <strong className="font-medium text-foreground">
                 0.2.0 (Phase 2 UI)
               </strong>
             </span>
             <span>
               Platform:{' '}
-              <strong className="font-mono font-medium text-[#1e1d22] dark:text-[#f3f2f5]">
+              <strong className="font-mono font-medium text-foreground">
                 {platform}
               </strong>
             </span>

@@ -34,13 +34,13 @@ function DailyChallenges({
     <div className="animate-dose-in max-w-5xl mx-auto">
       <Header
         title="Daily Challenges"
-        description="Choose one gentle activity when you want momentum without staring at a long to-do list."
+        description="Pick one short task to build momentum."
       />
 
-      {/* Calm filter controls */}
-      <div className="dose-card rounded-2xl bg-white dark:bg-[#19191f] border border-[#e7e4dc] dark:border-[#2a2a33] p-4 mb-6 space-y-3.5">
+      {/* Filter controls */}
+      <div className="dose-card rounded-2xl bg-surface border border-border p-4 mb-6 space-y-3.5">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium text-[#686672] dark:text-[#9a98a5] mr-1">
+          <span className="text-xs font-medium text-muted-foreground mr-1">
             Category
           </span>
           {['All', ...CHALLENGE_CATEGORIES].map((category) => {
@@ -49,14 +49,15 @@ function DailyChallenges({
               <button
                 key={category}
                 type="button"
+                aria-pressed={active}
                 onClick={() => {
                   setSelectedCategory(category);
                   setShowAll(false);
                 }}
                 className={`px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[#6d5ce7] text-white'
-                    : 'bg-[#f4f2ed] text-[#52505b] hover:bg-[#e9e6de] dark:bg-[#24242d] dark:text-[#c7c5d1] dark:hover:bg-[#2e2e39]'
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-surface-subtle text-foreground/80 hover:bg-surface-hover'
                 }`}
               >
                 {category}
@@ -65,8 +66,8 @@ function DailyChallenges({
           })}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#f0ede6] dark:border-[#26262f]">
-          <span className="text-xs font-medium text-[#686672] dark:text-[#9a98a5] mr-1">
+        <div className="flex flex-wrap items-center gap-2 pt-2.5 border-t border-border-subtle">
+          <span className="text-xs font-medium text-muted-foreground mr-1">
             Difficulty
           </span>
           {['All', ...DIFFICULTIES].map((difficulty) => {
@@ -75,14 +76,15 @@ function DailyChallenges({
               <button
                 key={difficulty}
                 type="button"
+                aria-pressed={active}
                 onClick={() => {
                   setSelectedDifficulty(difficulty);
                   setShowAll(false);
                 }}
                 className={`px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[#1e1d22] text-white dark:bg-[#f3f2f5] dark:text-[#111114]'
-                    : 'bg-[#f4f2ed] text-[#52505b] hover:bg-[#e9e6de] dark:bg-[#24242d] dark:text-[#c7c5d1] dark:hover:bg-[#2e2e39]'
+                    ? 'bg-foreground text-background'
+                    : 'bg-surface-subtle text-foreground/80 hover:bg-surface-hover'
                 }`}
               >
                 {difficulty}
@@ -90,7 +92,7 @@ function DailyChallenges({
             );
           })}
 
-          <span className="ml-auto text-xs text-[#686672] dark:text-[#9a98a5]">
+          <span className="ml-auto text-xs text-muted-foreground tabular-nums">
             Showing {visibleChallenges.length} of {filteredChallenges.length}
           </span>
         </div>
@@ -116,7 +118,7 @@ function DailyChallenges({
               <button
                 type="button"
                 onClick={() => setShowAll((prev) => !prev)}
-                className="px-4 py-2 rounded-lg text-xs font-medium text-[#52505b] bg-white dark:bg-[#19191f] border border-[#e7e4dc] dark:border-[#2a2a33] hover:bg-[#f4f2ed] dark:hover:bg-[#24242d] transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-lg text-xs font-medium text-foreground/80 bg-surface border border-border hover:bg-surface-subtle transition-colors cursor-pointer"
               >
                 {showAll
                   ? 'Show fewer challenges'
@@ -126,12 +128,12 @@ function DailyChallenges({
           )}
         </>
       ) : (
-        <div className="dose-card rounded-2xl bg-white dark:bg-[#19191f] border border-[#e7e4dc] dark:border-[#2a2a33] p-10 text-center">
-          <p className="text-sm font-medium text-[#1e1d22] dark:text-[#f3f2f5]">
-            No challenges match those filters yet.
+        <div className="dose-card rounded-2xl bg-surface border border-border p-10 text-center">
+          <p className="text-sm font-medium text-foreground">
+            No challenges match these filters.
           </p>
-          <p className="mt-1 text-xs text-[#686672] dark:text-[#9a98a5]">
-            Try choosing another category or resetting to All.
+          <p className="mt-1 text-xs text-muted-foreground">
+            Pick another category or reset to All.
           </p>
           <button
             type="button"
@@ -139,7 +141,7 @@ function DailyChallenges({
               setSelectedCategory('All');
               setSelectedDifficulty('All');
             }}
-            className="mt-4 px-4 py-2 rounded-lg text-xs font-medium bg-[#6d5ce7] text-white hover:bg-[#5b4bd6] cursor-pointer"
+            className="mt-4 px-4 py-2 rounded-lg text-xs font-medium bg-primary text-primary-foreground hover:bg-primary-hover cursor-pointer transition-colors"
           >
             Reset filters
           </button>

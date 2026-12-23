@@ -146,7 +146,7 @@ function App() {
   };
 
   return (
-    <div className="h-screen w-screen flex overflow-hidden bg-[#f8f7f4] dark:bg-[#111114] text-[#1e1d22] dark:text-[#f3f2f5] transition-colors duration-200">
+    <div className="h-screen w-screen flex overflow-hidden bg-background text-foreground transition-colors duration-200">
       <Sidebar activePage={activePage} onNavigate={setActivePage} />
 
       <main className="flex-1 h-full overflow-y-auto overflow-x-hidden px-6 py-7 lg:px-10 lg:py-8">

@@ -1,9 +1,9 @@
 import { CheckIcon, ClockIcon, RefreshIcon, TimerIcon } from './Icons.jsx';
 
 const DIFFICULTY_STYLES = {
-  Easy: 'bg-[#eaf6f0] text-[#28825d] dark:bg-[#2e9b6e]/15 dark:text-[#6fd4a6]',
-  Medium: 'bg-[#fdf4e5] text-[#a76b1b] dark:bg-[#c98526]/15 dark:text-[#f0b965]',
-  Stretch: 'bg-[#f1effd] text-[#5b4bd6] dark:bg-[#6d5ce7]/20 dark:text-[#bfb6fc]',
+  Easy: 'bg-success-soft text-success',
+  Medium: 'bg-warning-soft text-warning',
+  Stretch: 'bg-primary-soft text-primary-soft-text',
 };
 
 function ChallengeCard({
@@ -20,15 +20,13 @@ function ChallengeCard({
 
   return (
     <div
-      className={`dose-card rounded-2xl border transition-all duration-150 ${
-        featured
-          ? 'bg-white dark:bg-[#19191f] border-[#e7e4dc] dark:border-[#2a2a33] p-6'
-          : 'bg-white dark:bg-[#19191f] border-[#e7e4dc] dark:border-[#2a2a33] p-5 flex flex-col h-full'
+      className={`dose-card rounded-2xl border border-border bg-surface transition-all duration-150 ${
+        featured ? 'p-6' : 'p-5 flex flex-col h-full'
       } ${challenge.completed ? 'opacity-85' : ''}`}
     >
       {/* Top badges */}
       <div className="flex flex-wrap items-center gap-2 mb-3.5">
-        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11.5px] font-medium bg-[#f3f1ec] text-[#4e4c56] dark:bg-[#24242d] dark:text-[#c7c5d1]">
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11.5px] font-medium bg-surface-subtle text-foreground/80">
           {challenge.category}
         </span>
         <span
@@ -36,7 +34,7 @@ function ChallengeCard({
         >
           {challenge.difficulty}
         </span>
-        <span className="inline-flex items-center gap-1 text-[12px] text-[#686672] dark:text-[#9a98a5] ml-auto">
+        <span className="inline-flex items-center gap-1 text-xs text-muted-foreground ml-auto tabular-nums">
           <ClockIcon className="w-3.5 h-3.5" />
           {challenge.durationMinutes} min
         </span>
@@ -45,13 +43,13 @@ function ChallengeCard({
       {/* Content */}
       <div className={featured ? 'mb-6' : 'mb-5 flex-1'}>
         <h3
-          className={`font-semibold tracking-tight text-[#1e1d22] dark:text-[#f3f2f5] ${
+          className={`font-semibold tracking-tight text-foreground ${
             featured ? 'text-xl' : 'text-[15.5px]'
-          } ${challenge.completed ? 'line-through decoration-[#2e9b6e]/60' : ''}`}
+          } ${challenge.completed ? 'line-through decoration-success/60' : ''}`}
         >
           {challenge.title}
         </h3>
-        <p className="mt-2 text-sm text-[#686672] dark:text-[#9a98a5] leading-relaxed">
+        <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
           {challenge.description}
         </p>
       </div>
@@ -63,8 +61,8 @@ function ChallengeCard({
           onClick={() => onToggleComplete(challenge.id)}
           className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-[13px] font-medium transition-colors duration-150 cursor-pointer ${
             challenge.completed
-              ? 'bg-[#eaf6f0] text-[#28825d] hover:bg-[#dff1e8] dark:bg-[#2e9b6e]/20 dark:text-[#78dab0] dark:hover:bg-[#2e9b6e]/30'
-              : 'bg-[#6d5ce7] text-white hover:bg-[#5b4bd6] dark:bg-[#7767ee] dark:hover:bg-[#6a5ae2]'
+              ? 'bg-success-soft text-success hover:bg-success-soft-hover'
+              : 'bg-primary text-primary-foreground hover:bg-primary-hover'
           }`}
         >
           <CheckIcon className="w-4 h-4" />
@@ -75,7 +73,7 @@ function ChallengeCard({
           <button
             type="button"
             onClick={() => onReroll(challenge.id)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-[13px] font-medium text-[#52505b] bg-[#f4f2ed] hover:bg-[#eae7e0] dark:text-[#c7c5d1] dark:bg-[#24242d] dark:hover:bg-[#2e2e39] transition-colors duration-150 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-[13px] font-medium text-foreground/80 bg-surface-subtle hover:bg-surface-hover transition-colors duration-150 cursor-pointer"
           >
             <RefreshIcon className="w-3.5 h-3.5" />
             {featured ? 'Try another' : 'Reroll'}
@@ -92,7 +90,7 @@ function ChallengeCard({
                 context: `Daily Challenge · ${challenge.category}`,
               })
             }
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-[12.5px] font-medium text-[#686672] hover:text-[#5b4bd6] hover:bg-[#f4f2fe] dark:text-[#9a98a5] dark:hover:text-[#bfb6fc] dark:hover:bg-[#6d5ce7]/15 transition-colors duration-150 ml-auto cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-[12.5px] font-medium text-muted-foreground hover:text-primary-soft-text hover:bg-primary-soft transition-colors duration-150 ml-auto cursor-pointer"
           >
             <TimerIcon className="w-3.5 h-3.5" />
             5-min start
