@@ -1,277 +1,175 @@
-import { useState } from 'react';
-import ChallengeCard from '../components/ChallengeCard.jsx';
-import Header from '../components/Header.jsx';
 import {
-  ArrowRightIcon,
-  CheckIcon,
-  ClockIcon,
-  CompassIcon,
+  BarChartIcon,
   FolderIcon,
-  PlusIcon,
+  SettingsIcon,
   SparkleIcon,
-  TimerIcon,
 } from '../components/Icons.jsx';
-import ProgressCard from '../components/ProgressCard.jsx';
+
+const XP_PER_CHALLENGE = 50;
+const XP_PER_TASK = 25;
+const XP_PER_MINUTE = 2;
+const XP_PER_LEVEL = 100;
 
 function getGreeting() {
   const hour = new Date().getHours();
-  if (hour < 12) return 'Good morning.';
-  if (hour < 18) return 'Good afternoon.';
-  return 'Good evening.';
-}
-
-function getFormattedDate() {
-  return new Date().toLocaleDateString('en-US', {
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric',
-  });
+  if (hour < 12) return 'Good morning';
+  if (hour < 18) return 'Good afternoon';
+  return 'Good evening';
 }
 
 function Home({
   todayChallenge,
-  onToggleChallenge,
-  onRerollTodayChallenge,
   projects,
   challengesCompletedCount,
   projectTasksCompletedCount,
   totalMinutesSpent,
-  onToggleTask,
-  onStartFiveMinute,
-  onOpenCreateProject,
-  onOpenAddTask,
   onNavigate,
 }) {
-  const [suggestedItem, setSuggestedItem] = useState(null);
+  const totalTasksRemaining = projects.reduce(
+    (sum, project) =>
+      sum + project.tasks.filter((task) => !task.completed).length,
+    0
+  );
 
-  const handleFindNextStep = () => {
-    const incompleteTasks = projects.flatMap((project) =>
-      project.tasks
-        .filter((task) => !task.completed)
-        .map((task) => ({ projectId: project.id, projectName: project.name, task }))
-    );
+  const totalXp =
+    challengesCompletedCount * XP_PER_CHALLENGE +
+    projectTasksCompletedCount * XP_PER_TASK +
+    totalMinutesSpent * XP_PER_MINUTE;
 
-    if (incompleteTasks.length === 0) {
-      setSuggestedItem({ empty: true });
-      return;
-    }
+  const level = Math.floor(totalXp / XP_PER_LEVEL) + 1;
+  const xpIntoLevel = totalXp % XP_PER_LEVEL;
+  const xpPercent = Math.min(100, (xpIntoLevel / XP_PER_LEVEL) * 100);
 
-    const currentId = suggestedItem?.task?.id;
-    const nextIndex = incompleteTasks.findIndex(
-      (entry) => entry.task.id !== currentId
-    );
-    setSuggestedItem(incompleteTasks[nextIndex >= 0 ? nextIndex : 0]);
-  };
+  const launcherItems = [
+    {
+      id: 'challenges',
+      label: 'Daily Challenges',
+      subtitle: todayChallenge?.completed
+        ? 'Today’s win done'
+        : 'Pick a quick win',
+      icon: SparkleIcon,
+      accentClass: 'bg-warning-soft text-warning',
+      ringClass: 'hover:border-warning/40',
+    },
+    {
+      id: 'progress',
+      label: 'Progress',
+      subtitle: `Level ${level} · ${totalXp} XP`,
+      icon: BarChartIcon,
+      accentClass: 'bg-primary-soft text-primary-soft-text',
+      ringClass: 'hover:border-primary-soft-border',
+    },
+    {
+      id: 'projects',
+      label: 'Projects',
+      subtitle:
+        totalTasksRemaining === 1
+          ? '1 task left'
+          : `${totalTasksRemaining} tasks left`,
+      icon: FolderIcon,
+      accentClass: 'bg-success-soft text-success',
+      ringClass: 'hover:border-success/40',
+    },
+  ];
 
   return (
-    <div className="animate-dose-in max-w-5xl mx-auto">
-      <Header
-        eyebrow={getFormattedDate()}
-        title={`${getGreeting()} Let’s make today a little productive.`}
-        description="Pick one small task to start. Go at your own pace."
-      />
-
-      {/* Primary focus row: Today's Challenge + Suggested Next Step */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-7">
-        <section className="lg:col-span-7 flex flex-col">
-          <div className="flex items-center justify-between mb-2.5 px-0.5">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Today’s Challenge
-            </h3>
-            <button
-              type="button"
-              onClick={() => onNavigate('challenges')}
-              className="text-xs font-medium text-primary-soft-text hover:underline cursor-pointer"
-            >
-              Browse all
-            </button>
+    <div className="animate-dose-in min-h-full max-w-4xl mx-auto flex flex-col justify-between">
+      {/* Top minimal bar */}
+      <header className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-2.5 select-none">
+          <div className="w-8 h-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center shadow-sm">
+            <span className="text-sm font-bold tracking-tight">D</span>
           </div>
-          <ChallengeCard
-            featured
-            challenge={todayChallenge}
-            onToggleComplete={onToggleChallenge}
-            onReroll={onRerollTodayChallenge}
-            onStartFiveMinute={onStartFiveMinute}
-          />
-        </section>
-
-        <section className="lg:col-span-5 flex flex-col">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2.5 px-0.5">
-            Suggested Next Step
-          </h3>
-          <div className="dose-card flex-1 rounded-2xl bg-primary-soft border border-primary-soft-border p-6 flex flex-col justify-between">
-            <div>
-              <div className="w-9 h-9 rounded-xl bg-surface text-primary-soft-text flex items-center justify-center shadow-xs mb-4">
-                <CompassIcon className="w-5 h-5" />
-              </div>
-              <h4 className="text-lg font-semibold tracking-tight text-foreground">
-                Not sure where to start?
-              </h4>
-              <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">
-                Let DOSE help you find one small thing to work on.
-              </p>
-
-              {suggestedItem && !suggestedItem.empty && (
-                <div className="animate-dose-in mt-4 rounded-xl bg-surface border border-primary-soft-border p-4">
-                  <p className="text-[11px] font-medium text-muted-foreground">
-                    Project: {suggestedItem.projectName}
-                  </p>
-                  <p className="mt-1 text-sm font-semibold text-foreground">
-                    {suggestedItem.task.title}
-                  </p>
-                  <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1 text-xs text-muted-foreground tabular-nums">
-                      <ClockIcon className="w-3.5 h-3.5" />
-                      {suggestedItem.task.estimatedMinutes} minutes
-                    </span>
-                    <div className="ml-auto flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onStartFiveMinute({
-                            title: suggestedItem.task.title,
-                            action: suggestedItem.task.fiveMinuteAction,
-                            context: suggestedItem.projectName,
-                          })
-                        }
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11.5px] font-medium text-primary-soft-text bg-primary-soft hover:bg-primary-soft-hover cursor-pointer transition-colors"
-                      >
-                        <TimerIcon className="w-3 h-3" />
-                        5-min
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onToggleTask(suggestedItem.projectId, suggestedItem.task.id);
-                          setSuggestedItem(null);
-                        }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11.5px] font-medium text-success bg-success-soft hover:bg-success-soft-hover cursor-pointer transition-colors"
-                      >
-                        <CheckIcon className="w-3 h-3" />
-                        Done
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {suggestedItem?.empty && (
-                <div className="mt-4 rounded-xl bg-surface border border-primary-soft-border p-4 text-sm text-muted-foreground">
-                  All project tasks are done. Try a Daily Challenge.
-                </div>
-              )}
-            </div>
-
-            <button
-              type="button"
-              onClick={handleFindNextStep}
-              className="mt-5 w-full py-2.5 px-4 rounded-xl text-xs font-semibold tracking-wide bg-primary text-primary-foreground hover:bg-primary-hover transition-colors cursor-pointer"
-            >
-              {suggestedItem && !suggestedItem.empty
-                ? 'PICK ANOTHER SMALL STEP'
-                : "I DON'T KNOW WHERE TO START"}
-            </button>
+          <div>
+            <p className="text-[15px] font-semibold tracking-tight text-foreground leading-none">
+              DOSE
+            </p>
+            <p className="mt-1 text-[11px] text-muted-foreground leading-none">
+              Small steps, every day
+            </p>
           </div>
-        </section>
-      </div>
+        </div>
 
-      {/* Section C: Your Progress Today */}
-      <section className="mb-7">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2.5 px-0.5">
-          Your Progress Today
-        </h3>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <ProgressCard
-            label="Challenges completed"
-            value={challengesCompletedCount}
-            helper="Small wins that add up"
-            icon={SparkleIcon}
-          />
-          <ProgressCard
-            label="Project tasks completed"
-            value={projectTasksCompletedCount}
-            helper="Across your active projects"
-            icon={CheckIcon}
-          />
-          <ProgressCard
-            label="Total time spent"
-            value={`${totalMinutesSpent} min`}
-            helper="Gentle, steady focus"
-            icon={ClockIcon}
-          />
+        <button
+          type="button"
+          onClick={() => onNavigate('settings')}
+          aria-label="Open settings"
+          className="w-9 h-9 rounded-xl bg-surface border border-border text-muted-foreground hover:text-foreground hover:bg-surface-subtle flex items-center justify-center transition-colors cursor-pointer"
+        >
+          <SettingsIcon className="w-[18px] h-[18px]" />
+        </button>
+      </header>
+
+      {/* Center launcher: greeting + 3 primary icons */}
+      <section className="flex-1 flex flex-col items-center justify-center py-10">
+        <div className="text-center mb-10">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
+            {getGreeting()}.
+          </h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Where would you like to start?
+          </p>
+        </div>
+
+        <div className="w-full max-w-2xl grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+          {launcherItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onNavigate(item.id)}
+                className={`dose-card group rounded-2xl bg-surface border border-border ${item.ringClass} p-6 sm:p-7 flex flex-col items-center text-center transition-all duration-150 hover:-translate-y-0.5 cursor-pointer`}
+              >
+                <div
+                  className={`w-16 h-16 rounded-2xl ${item.accentClass} flex items-center justify-center transition-transform duration-150 group-hover:scale-105`}
+                >
+                  <Icon className="w-7 h-7" />
+                </div>
+                <span className="mt-4 text-[15px] font-semibold tracking-tight text-foreground">
+                  {item.label}
+                </span>
+                <span className="mt-1 text-xs text-muted-foreground tabular-nums">
+                  {item.subtitle}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </section>
 
-      {/* Section D: Quick Actions */}
-      <section>
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2.5 px-0.5">
-          Quick Actions
-        </h3>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <button
-            type="button"
-            onClick={onOpenCreateProject}
-            className="dose-card text-left rounded-2xl bg-surface border border-border hover:border-primary-soft-border p-4 flex items-center justify-between gap-3 transition-colors cursor-pointer group"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-primary-soft text-primary-soft-text flex items-center justify-center shrink-0">
-                <FolderIcon className="w-4 h-4" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-sm font-medium text-foreground truncate">
-                  Create a project
-                </p>
-                <p className="text-xs text-muted-foreground truncate">
-                  Split a goal into small steps
-                </p>
-              </div>
+      {/* Bottom XP bar */}
+      <footer className="w-full max-w-2xl mx-auto pt-4">
+        <div className="dose-card rounded-2xl bg-surface border border-border px-5 py-4">
+          <div className="flex items-center justify-between gap-3 mb-2.5">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-primary-soft text-primary-soft-text tabular-nums">
+                LV {level}
+              </span>
+              <span className="text-xs font-medium text-muted-foreground truncate">
+                {challengesCompletedCount} challenges · {projectTasksCompletedCount} tasks · {totalMinutesSpent} min
+              </span>
             </div>
-            <ArrowRightIcon className="w-4 h-4 text-muted-foreground group-hover:text-primary-soft-text shrink-0 transition-colors" />
-          </button>
+            <span className="text-xs font-semibold text-foreground tabular-nums shrink-0">
+              {xpIntoLevel} / {XP_PER_LEVEL} XP
+            </span>
+          </div>
 
-          <button
-            type="button"
-            onClick={onOpenAddTask}
-            className="dose-card text-left rounded-2xl bg-surface border border-border hover:border-primary-soft-border p-4 flex items-center justify-between gap-3 transition-colors cursor-pointer group"
+          <div
+            className="h-2.5 w-full rounded-full bg-surface-subtle overflow-hidden"
+            role="progressbar"
+            aria-label="Experience progress"
+            aria-valuenow={xpIntoLevel}
+            aria-valuemin={0}
+            aria-valuemax={XP_PER_LEVEL}
           >
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-success-soft text-success flex items-center justify-center shrink-0">
-                <PlusIcon className="w-4 h-4" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-sm font-medium text-foreground truncate">
-                  Add a custom task
-                </p>
-                <p className="text-xs text-muted-foreground truncate">
-                  Capture one small step
-                </p>
-              </div>
-            </div>
-            <ArrowRightIcon className="w-4 h-4 text-muted-foreground group-hover:text-primary-soft-text shrink-0 transition-colors" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onNavigate('challenges')}
-            className="dose-card text-left rounded-2xl bg-surface border border-border hover:border-primary-soft-border p-4 flex items-center justify-between gap-3 transition-colors cursor-pointer group"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-warning-soft text-warning flex items-center justify-center shrink-0">
-                <SparkleIcon className="w-4 h-4" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-sm font-medium text-foreground truncate">
-                  Explore challenges
-                </p>
-                <p className="text-xs text-muted-foreground truncate">
-                  Find an easy quick win
-                </p>
-              </div>
-            </div>
-            <ArrowRightIcon className="w-4 h-4 text-muted-foreground group-hover:text-primary-soft-text shrink-0 transition-colors" />
-          </button>
+            <div
+              className="h-full rounded-full bg-primary transition-all duration-300 ease-out"
+              style={{ width: `${xpPercent}%` }}
+            />
+          </div>
         </div>
-      </section>
+      </footer>
     </div>
   );
 }
