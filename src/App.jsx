@@ -148,14 +148,16 @@ function App() {
   const isHome = activePage === 'home';
 
   return (
-    <div className="h-screen w-screen flex overflow-hidden bg-background text-foreground transition-colors duration-200">
+    <div className="dose-backdrop h-screen w-screen flex overflow-hidden bg-background text-foreground transition-colors duration-200">
       {!isHome && (
         <Sidebar activePage={activePage} onNavigate={setActivePage} />
       )}
 
       <main
-        className={`flex-1 h-full overflow-y-auto overflow-x-hidden ${
-          isHome ? 'px-6 py-6 lg:px-10 lg:py-8' : 'px-6 py-7 lg:px-10 lg:py-8'
+        className={`flex-1 h-full overflow-x-hidden ${
+          isHome
+            ? 'overflow-hidden p-0'
+            : 'overflow-y-auto px-6 py-7 lg:px-10 lg:py-8'
         }`}
       >
         {activePage === 'home' && (

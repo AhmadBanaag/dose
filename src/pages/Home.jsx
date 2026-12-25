@@ -45,19 +45,19 @@ function Home({
       id: 'challenges',
       label: 'Daily Challenges',
       subtitle: todayChallenge?.completed
-        ? 'Today’s win done'
+        ? "Today's win done"
         : 'Pick a quick win',
       icon: SparkleIcon,
-      accentClass: 'bg-warning-soft text-warning',
-      ringClass: 'hover:border-warning/40',
+      iconWellClass:
+        'bg-[#caf0f8] text-[#0077b6] border-[#48cae4] dark:bg-[#0077b6] dark:text-[#e7fbff] dark:border-[#48cae4]',
     },
     {
       id: 'progress',
       label: 'Progress',
       subtitle: `Level ${level} · ${totalXp} XP`,
       icon: BarChartIcon,
-      accentClass: 'bg-primary-soft text-primary-soft-text',
-      ringClass: 'hover:border-primary-soft-border',
+      iconWellClass:
+        'bg-[#ade8f4] text-[#023e8a] border-[#0096c7] dark:bg-[#0096c7] dark:text-[#e7fbff] dark:border-[#90e0ef]',
     },
     {
       id: 'projects',
@@ -67,37 +67,37 @@ function Home({
           ? '1 task left'
           : `${totalTasksRemaining} tasks left`,
       icon: FolderIcon,
-      accentClass: 'bg-success-soft text-success',
-      ringClass: 'hover:border-success/40',
+      iconWellClass:
+        'bg-[#90e0ef] text-[#03045e] border-[#0077b6] dark:bg-[#03045e] dark:text-[#48cae4] dark:border-[#00b4d8]',
     },
   ];
 
   return (
-    <div className="animate-dose-in min-h-full max-w-4xl mx-auto flex flex-col justify-between">
-      {/* Top minimal bar */}
-      <header className="flex items-center justify-end">
+    <div className="animate-dose-in h-full w-full flex flex-col justify-between overflow-hidden select-none">
+      {/* Minimal top-right settings button (top-left intentionally empty) */}
+      <header className="w-full flex items-center justify-end px-6 sm:px-10 pt-3 shrink-0">
         <button
           type="button"
           onClick={() => onNavigate('settings')}
           aria-label="Open settings"
-          className="w-9 h-9 rounded-xl bg-surface border border-border text-muted-foreground hover:text-foreground hover:bg-surface-subtle flex items-center justify-center transition-colors cursor-pointer"
+          className="dose-circle-btn w-12 h-12 rounded-full flex items-center justify-center transition-all duration-150 cursor-pointer"
         >
-          <SettingsIcon className="w-[18px] h-[18px]" />
+          <SettingsIcon className="w-5 h-5" />
         </button>
       </header>
 
-      {/* Center launcher: greeting + 3 primary icons */}
-      <section className="flex-1 flex flex-col items-center justify-center py-10">
-        <div className="text-center mb-10">
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
+      {/* Centered Wii-style channel field */}
+      <section className="flex-1 flex flex-col items-center justify-center px-6 sm:px-8 pb-4 min-h-0">
+        <div className="text-center mb-6">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
             {getGreeting()}.
           </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Where would you like to start?
+          <p className="mt-1.5 text-xs sm:text-sm text-muted-foreground">
+            Where should we start?
           </p>
         </div>
 
-        <div className="w-full max-w-2xl grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+        <div className="w-full max-w-[1160px] grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-6">
           {launcherItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -105,17 +105,19 @@ function Home({
                 key={item.id}
                 type="button"
                 onClick={() => onNavigate(item.id)}
-                className={`dose-card group rounded-2xl bg-surface border border-border ${item.ringClass} p-6 sm:p-7 flex flex-col items-center text-center transition-all duration-150 hover:-translate-y-0.5 cursor-pointer`}
+                className="dose-card dose-channel group min-w-0 rounded-2xl bg-surface border-2 border-border p-5 sm:p-6 flex flex-col items-center text-center transition-all duration-150 hover:-translate-y-1 active:translate-y-0 cursor-pointer"
               >
                 <div
-                  className={`w-16 h-16 rounded-2xl ${item.accentClass} flex items-center justify-center transition-transform duration-150 group-hover:scale-105`}
+                  className={`w-80 h-80 max-w-full aspect-square rounded-2xl border-2 ${item.iconWellClass} flex items-center justify-center shadow-inner transition-transform duration-150 group-hover:scale-[1.03]`}
                 >
-                  <Icon className="w-7 h-7" />
+                  <Icon className="w-36 h-36 max-w-[52%] max-h-[52%]" />
                 </div>
-                <span className="mt-4 text-[15px] font-semibold tracking-tight text-foreground">
+
+                <span className="mt-4 text-base font-bold tracking-tight text-foreground leading-snug">
                   {item.label}
                 </span>
-                <span className="mt-1 text-xs text-muted-foreground tabular-nums">
+
+                <span className="mt-1.5 inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-surface-subtle text-primary-soft-text border border-border-subtle tabular-nums">
                   {item.subtitle}
                 </span>
               </button>
@@ -124,25 +126,20 @@ function Home({
         </div>
       </section>
 
-      {/* Bottom XP bar */}
-      <footer className="w-full max-w-2xl mx-auto pt-4">
-        <div className="dose-card rounded-2xl bg-surface border border-border px-5 py-4">
-          <div className="flex items-center justify-between gap-3 mb-2.5">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-primary-soft text-primary-soft-text tabular-nums">
-                LV {level}
-              </span>
-              <span className="text-xs font-medium text-muted-foreground truncate">
-                {challengesCompletedCount} challenges · {projectTasksCompletedCount} tasks · {totalMinutesSpent} min
-              </span>
-            </div>
-            <span className="text-xs font-semibold text-foreground tabular-nums shrink-0">
+      {/* Floating oval XP bar container at the bottom */}
+      <footer className="w-full shrink-0 px-6 sm:px-10 pt-2 pb-5">
+        <div className="dose-card max-w-2xl mx-auto rounded-full bg-dock border-2 border-dock-line px-7 sm:px-9 py-3.5">
+          <div className="flex items-baseline justify-between gap-2 mb-1.5 px-1">
+            <span className="text-[11px] sm:text-xs font-bold text-primary-soft-text truncate tabular-nums">
+              LV {level} · {challengesCompletedCount} challenges · {projectTasksCompletedCount} tasks · {totalMinutesSpent} min
+            </span>
+            <span className="text-xs font-bold text-foreground tabular-nums shrink-0">
               {xpIntoLevel} / {XP_PER_LEVEL} XP
             </span>
           </div>
 
           <div
-            className="h-2.5 w-full rounded-full bg-surface-subtle overflow-hidden"
+            className="dose-xp-track relative h-4 w-full rounded-full overflow-hidden"
             role="progressbar"
             aria-label="Experience progress"
             aria-valuenow={xpIntoLevel}
@@ -150,8 +147,13 @@ function Home({
             aria-valuemax={XP_PER_LEVEL}
           >
             <div
-              className="h-full rounded-full bg-primary transition-all duration-300 ease-out"
+              className="h-full bg-gradient-to-r from-[#0077b6] via-[#00b4d8] to-[#48cae4] transition-all duration-300 ease-out"
               style={{ width: `${xpPercent}%` }}
+            />
+            {/* Crisp 8-bit segment ticks overlay */}
+            <div
+              className="dose-xp-segments pointer-events-none absolute inset-0"
+              aria-hidden="true"
             />
           </div>
         </div>

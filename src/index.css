@@ -4,55 +4,58 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * DOSE Design System Tokens (Tailwind CSS v4 CSS-first configuration)
- * Semantic tokens keep light/dark themes consistent across all components
- * and avoid scattered raw hex colors.
+ * DOSE Design System Tokens — Pure Ocean-to-Ice Cyan/Blue Palette
+ * Only these 10 palette colors are used:
+ * #03045e, #023e8a, #0077b6, #0096c7, #00b4d8,
+ * #48cae4, #90e0ef, #ade8f4, #caf0f8, #e7fbff
  */
 @theme {
-  --font-sans: "Segoe UI", "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Merriweather", Georgia, "Times New Roman", serif;
 
-  /* Surfaces & Neutrals */
-  --color-background: #f8f7f4;
-  --color-foreground: #1e1d22;
-  --color-surface: #ffffff;
-  --color-surface-subtle: #f3f1ec;
-  --color-surface-hover: #eae7e0;
-  --color-sidebar: #ffffff;
-  --color-border: #e7e4dc;
-  --color-border-subtle: #f0ede6;
-  --color-muted-foreground: #5c5a66;
-  --color-input: #fbfaf8;
-  --color-input-border: #dedad1;
+  /* Light Mode: Day Glacier */
+  --color-background: #e7fbff;
+  --color-foreground: #03045e;
+  --color-surface: #e7fbff;
+  --color-surface-subtle: #caf0f8;
+  --color-surface-hover: #ade8f4;
+  --color-sidebar: #caf0f8;
+  --color-border: #90e0ef;
+  --color-border-subtle: #ade8f4;
+  --color-muted-foreground: #0077b6;
+  --color-input: #e7fbff;
+  --color-input-border: #48cae4;
 
-  /* Primary (Calm Violet) */
-  --color-primary: #6d5ce7;
-  --color-primary-hover: #5b4bd6;
-  --color-primary-foreground: #ffffff;
-  --color-primary-soft: #f2f0fe;
-  --color-primary-soft-hover: #e6e2fc;
-  --color-primary-soft-border: #d6cffb;
-  --color-primary-soft-text: #4e3ec4;
+  /* Primary & Interactive */
+  --color-primary: #0077b6;
+  --color-primary-hover: #0096c7;
+  --color-primary-foreground: #e7fbff;
+  --color-primary-soft: #caf0f8;
+  --color-primary-soft-hover: #ade8f4;
+  --color-primary-soft-border: #48cae4;
+  --color-primary-soft-text: #023e8a;
 
-  /* Semantic Status (WCAG AA contrast >= 4.5:1) */
-  --color-success: #247e58;
-  --color-success-solid: #2e9b6e;
-  --color-success-soft: #eaf6f0;
-  --color-success-soft-hover: #dceede;
-  --color-warning: #9a6012;
-  --color-warning-soft: #fdf4e5;
+  /* Semantic Status (Pure Cyan/Blue) */
+  --color-success: #0077b6;
+  --color-success-solid: #00b4d8;
+  --color-success-soft: #caf0f8;
+  --color-success-soft-hover: #ade8f4;
+  --color-warning: #023e8a;
+  --color-warning-soft: #ade8f4;
 
-  /* Focus Ring */
-  --color-ring: #6d5ce7;
+  /* Focus Ring & Wii Dock */
+  --color-ring: #00b4d8;
+  --color-dock: #caf0f8;
+  --color-dock-line: #00b4d8;
 
   /* Radii & Motion */
-  --radius-card: 1rem;
-  --radius-control: 0.625rem;
-  --animate-dose-in: dose-fade-in 180ms ease-out;
+  --radius-card: 1.25rem;
+  --radius-control: 0.75rem;
+  --animate-dose-in: dose-fade-in 200ms ease-out;
 
   @keyframes dose-fade-in {
     from {
       opacity: 0;
-      transform: translateY(4px);
+      transform: translateY(6px);
     }
     to {
       opacity: 1;
@@ -61,36 +64,38 @@
   }
 }
 
-/* Dark theme token overrides */
+/* Dark Mode: Night Abyss */
 .dark {
-  --color-background: #111114;
-  --color-foreground: #f3f2f5;
-  --color-surface: #19191f;
-  --color-surface-subtle: #24242d;
-  --color-surface-hover: #2e2e39;
-  --color-sidebar: #17171c;
-  --color-border: #2a2a33;
-  --color-border-subtle: #26262f;
-  --color-muted-foreground: #a2a0b0;
-  --color-input: #131318;
-  --color-input-border: #32323e;
+  --color-background: #03045e;
+  --color-foreground: #e7fbff;
+  --color-surface: #023e8a;
+  --color-surface-subtle: #03045e;
+  --color-surface-hover: #0077b6;
+  --color-sidebar: #023e8a;
+  --color-border: #0096c7;
+  --color-border-subtle: #0077b6;
+  --color-muted-foreground: #90e0ef;
+  --color-input: #03045e;
+  --color-input-border: #00b4d8;
 
-  --color-primary: #7d6ef0;
-  --color-primary-hover: #6d5ce7;
-  --color-primary-foreground: #ffffff;
-  --color-primary-soft: #1e1b2e;
-  --color-primary-soft-hover: #292440;
-  --color-primary-soft-border: #3c345e;
-  --color-primary-soft-text: #c4bbfd;
+  --color-primary: #00b4d8;
+  --color-primary-hover: #48cae4;
+  --color-primary-foreground: #03045e;
+  --color-primary-soft: #0077b6;
+  --color-primary-soft-hover: #0096c7;
+  --color-primary-soft-border: #48cae4;
+  --color-primary-soft-text: #e7fbff;
 
-  --color-success: #70d6a8;
-  --color-success-solid: #2e9b6e;
-  --color-success-soft: rgba(46, 155, 110, 0.18);
-  --color-success-soft-hover: rgba(46, 155, 110, 0.28);
-  --color-warning: #f0b965;
-  --color-warning-soft: rgba(201, 133, 38, 0.18);
+  --color-success: #48cae4;
+  --color-success-solid: #48cae4;
+  --color-success-soft: #0077b6;
+  --color-success-soft-hover: #0096c7;
+  --color-warning: #90e0ef;
+  --color-warning-soft: #0077b6;
 
-  --color-ring: #9587f2;
+  --color-ring: #48cae4;
+  --color-dock: #023e8a;
+  --color-dock-line: #48cae4;
 }
 
 @layer base {
@@ -107,16 +112,14 @@
     overflow: hidden;
   }
 
-  /* Clear, accessible keyboard focus rings */
   :focus-visible {
     outline: 2px solid var(--color-ring);
     outline-offset: 2px;
   }
 
-  /* Subtle desktop scrollbars */
   * {
     scrollbar-width: thin;
-    scrollbar-color: rgba(120, 118, 130, 0.28) transparent;
+    scrollbar-color: rgba(0, 150, 199, 0.35) transparent;
   }
 
   *::-webkit-scrollbar {
@@ -129,22 +132,150 @@
   }
 
   *::-webkit-scrollbar-thumb {
-    background-color: rgba(120, 118, 130, 0.28);
+    background-color: rgba(0, 150, 199, 0.35);
     border-radius: 9999px;
   }
 
   *::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(120, 118, 130, 0.45);
+    background-color: rgba(0, 180, 216, 0.55);
   }
 }
 
-/* Soft desktop elevation */
+/* Subtle Wii-menu horizontal scanline backdrop */
+.dose-backdrop {
+  background-color: var(--color-background);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 3px,
+    rgba(0, 150, 199, 0.045) 3px,
+    rgba(0, 150, 199, 0.045) 5px
+  );
+}
+
+.dark .dose-backdrop {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 3px,
+    rgba(72, 202, 228, 0.055) 3px,
+    rgba(72, 202, 228, 0.055) 5px
+  );
+}
+
+/* Glossy Wii-Channel card with crisp border & top bevel */
 .dose-card {
-  box-shadow: 0 1px 2px rgba(20, 18, 30, 0.04), 0 4px 16px rgba(20, 18, 30, 0.025);
+  box-shadow:
+    inset 0 2px 0 rgba(231, 251, 255, 0.85),
+    0 3px 0 rgba(0, 119, 182, 0.14),
+    0 8px 20px rgba(3, 4, 94, 0.08);
+}
+
+.dose-channel:hover {
+  border-color: var(--color-dock-line);
+  box-shadow:
+    inset 0 2px 0 rgba(231, 251, 255, 0.95),
+    0 0 0 3px rgba(0, 180, 216, 0.25),
+    0 12px 26px rgba(0, 119, 182, 0.22);
 }
 
 .dark .dose-card {
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+  box-shadow:
+    inset 0 2px 0 rgba(144, 224, 239, 0.22),
+    0 3px 0 rgba(3, 4, 94, 0.55),
+    0 8px 22px rgba(3, 4, 94, 0.45);
+}
+
+.dark .dose-channel:hover {
+  border-color: var(--color-dock-line);
+  box-shadow:
+    inset 0 2px 0 rgba(231, 251, 255, 0.35),
+    0 0 0 3px rgba(72, 202, 228, 0.32),
+    0 12px 28px rgba(0, 180, 216, 0.28);
+}
+
+/* Raised circular console button for the bottom Wii dock */
+.dose-circle-btn {
+  background: linear-gradient(180deg, #e7fbff 0%, #caf0f8 100%);
+  border: 2px solid #00b4d8;
+  color: #023e8a;
+  box-shadow:
+    inset 0 2px 0 rgba(231, 251, 255, 0.95),
+    0 4px 0 rgba(0, 119, 182, 0.28),
+    0 8px 16px rgba(3, 4, 94, 0.14);
+}
+
+.dose-circle-btn:hover {
+  background: linear-gradient(180deg, #e7fbff 0%, #ade8f4 100%);
+  border-color: #0077b6;
+  box-shadow:
+    inset 0 2px 0 rgba(231, 251, 255, 1),
+    0 0 0 4px rgba(0, 180, 216, 0.22),
+    0 6px 18px rgba(0, 119, 182, 0.25);
+}
+
+.dose-circle-btn:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 119, 182, 0.2),
+    0 1px 0 rgba(0, 119, 182, 0.28);
+}
+
+.dark .dose-circle-btn {
+  background: linear-gradient(180deg, #0077b6 0%, #023e8a 100%);
+  border: 2px solid #48cae4;
+  color: #e7fbff;
+  box-shadow:
+    inset 0 2px 0 rgba(144, 224, 239, 0.35),
+    0 4px 0 rgba(3, 4, 94, 0.7),
+    0 8px 18px rgba(3, 4, 94, 0.45);
+}
+
+.dark .dose-circle-btn:hover {
+  background: linear-gradient(180deg, #0096c7 0%, #0077b6 100%);
+  border-color: #90e0ef;
+  box-shadow:
+    inset 0 2px 0 rgba(231, 251, 255, 0.4),
+    0 0 0 4px rgba(72, 202, 228, 0.28),
+    0 6px 20px rgba(0, 180, 216, 0.32);
+}
+
+/* Segmented 8-bit style XP bar track & tick overlay */
+.dose-xp-track {
+  background-color: #e7fbff;
+  border: 2px solid #0096c7;
+  box-shadow: inset 0 2px 4px rgba(3, 4, 94, 0.14);
+}
+
+.dark .dose-xp-track {
+  background-color: #03045e;
+  border: 2px solid #48cae4;
+  box-shadow: inset 0 2px 5px rgba(3, 4, 94, 0.6);
+}
+
+.dose-xp-segments {
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent,
+    transparent calc(10% - 2px),
+    rgba(231, 251, 255, 0.55) calc(10% - 2px),
+    rgba(231, 251, 255, 0.55) 10%
+  );
+}
+
+.dark .dose-xp-segments {
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent,
+    transparent calc(10% - 2px),
+    rgba(3, 4, 94, 0.45) calc(10% - 2px),
+    rgba(3, 4, 94, 0.45) 10%
+  );
+}
+
+/* Glowing cyan Wii dock wave line */
+.dose-dock-glow {
+  filter: drop-shadow(0 -2px 6px rgba(0, 180, 216, 0.5));
 }
 
 /* Respect OS reduced-motion preferences */
