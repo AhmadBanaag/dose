@@ -75,21 +75,7 @@ function Home({
   return (
     <div className="animate-dose-in min-h-full max-w-4xl mx-auto flex flex-col justify-between">
       {/* Top minimal bar */}
-      <header className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2.5 select-none">
-          <div className="w-8 h-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center shadow-sm">
-            <span className="text-sm font-bold tracking-tight">D</span>
-          </div>
-          <div>
-            <p className="text-[15px] font-semibold tracking-tight text-foreground leading-none">
-              DOSE
-            </p>
-            <p className="mt-1 text-[11px] text-muted-foreground leading-none">
-              Small steps, every day
-            </p>
-          </div>
-        </div>
-
+      <header className="flex items-center justify-end">
         <button
           type="button"
           onClick={() => onNavigate('settings')}
