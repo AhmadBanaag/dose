@@ -1,9 +1,7 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import ChallengeCard from '../components/ChallengeCard.jsx';
-import Header from '../components/Header.jsx';
+import { ArrowLeftIcon, ArrowRightIcon } from '../components/Icons.jsx';
 import { CHALLENGE_CATEGORIES, DIFFICULTIES } from '../data/mockData.js';
-
-const INITIAL_VISIBLE_COUNT = 6;
 
 function DailyChallenges({
   challenges,
@@ -13,9 +11,11 @@ function DailyChallenges({
 }) {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedDifficulty, setSelectedDifficulty] = useState('All');
-  const [showAll, setShowAll] = useState(false);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [slideDirection, setSlideDirection] = useState('next');
 
   const filteredChallenges = challenges.filter((challenge) => {
+    if (challenge.completed) return false;
     const matchesCategory =
       selectedCategory === 'All' || challenge.category === selectedCategory;
     const matchesDifficulty =
@@ -24,129 +24,212 @@ function DailyChallenges({
     return matchesCategory && matchesDifficulty;
   });
 
-  const visibleChallenges = showAll
-    ? filteredChallenges
-    : filteredChallenges.slice(0, INITIAL_VISIBLE_COUNT);
+  const totalCount = filteredChallenges.length;
+  const safeIndex = totalCount > 0 ? Math.min(currentIndex, totalCount - 1) : 0;
+  const activeChallenge = filteredChallenges[safeIndex] || null;
+  const canSlide = totalCount > 1;
+  const prevChallenge = canSlide
+    ? filteredChallenges[(safeIndex - 1 + totalCount) % totalCount]
+    : null;
+  const nextChallenge = canSlide
+    ? filteredChallenges[(safeIndex + 1) % totalCount]
+    : null;
 
-  const hasHiddenChallenges = filteredChallenges.length > INITIAL_VISIBLE_COUNT;
+  const handlePrev = useCallback(() => {
+    if (!canSlide) return;
+    setSlideDirection('prev');
+    setCurrentIndex((prev) => (prev - 1 + totalCount) % totalCount);
+  }, [canSlide, totalCount]);
+
+  const handleNext = useCallback(() => {
+    if (!canSlide) return;
+    setSlideDirection('next');
+    setCurrentIndex((prev) => (prev + 1) % totalCount);
+  }, [canSlide, totalCount]);
+
+  // Keyboard arrow navigation when no form field is focused
+  useEffect(() => {
+    if (!canSlide) return undefined;
+    const onKeyDown = (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      const tag = event.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        handlePrev();
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        handleNext();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [canSlide, handlePrev, handleNext]);
+
+  const slideAnimationClass =
+    slideDirection === 'prev'
+      ? 'animate-dose-slide-prev'
+      : 'animate-dose-slide-next';
 
   return (
-    <div className="animate-dose-in max-w-5xl mx-auto">
-      <Header
-        title="Daily Challenges"
-        description="Pick one short task to build momentum."
-      />
-
-      {/* Filter controls */}
-      <div className="dose-card rounded-2xl bg-surface border border-border p-4 mb-6 space-y-3.5">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium text-muted-foreground mr-1">
+    <div className="animate-dose-in min-h-full w-full flex flex-col">
+      {/* Separate, centered side-by-side dropdowns */}
+      <div className="shrink-0 w-full max-w-5xl mx-auto mb-6 flex items-center justify-center gap-4 flex-wrap">
+        <div className="flex items-center gap-2">
+          <label
+            htmlFor="challenge-category-filter"
+            className="text-xs font-bold text-muted-foreground shrink-0"
+          >
             Category
-          </span>
-          {['All', ...CHALLENGE_CATEGORIES].map((category) => {
-            const active = selectedCategory === category;
-            return (
-              <button
-                key={category}
-                type="button"
-                aria-pressed={active}
-                onClick={() => {
-                  setSelectedCategory(category);
-                  setShowAll(false);
-                }}
-                className={`px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer ${
-                  active
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-surface-subtle text-foreground/80 hover:bg-surface-hover'
-                }`}
-              >
+          </label>
+          <select
+            id="challenge-category-filter"
+            value={selectedCategory}
+            onChange={(e) => {
+              setSelectedCategory(e.target.value);
+              setCurrentIndex(0);
+            }}
+            className="rounded-xl bg-surface border-2 border-input-border text-foreground px-3 py-1.5 text-xs font-bold focus:outline-none focus:border-ring cursor-pointer"
+          >
+            {['All', ...CHALLENGE_CATEGORIES].map((category) => (
+              <option key={category} value={category}>
                 {category}
-              </button>
-            );
-          })}
+              </option>
+            ))}
+          </select>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 pt-2.5 border-t border-border-subtle">
-          <span className="text-xs font-medium text-muted-foreground mr-1">
+        <div className="flex items-center gap-2">
+          <label
+            htmlFor="challenge-difficulty-filter"
+            className="text-xs font-bold text-muted-foreground shrink-0"
+          >
             Difficulty
-          </span>
-          {['All', ...DIFFICULTIES].map((difficulty) => {
-            const active = selectedDifficulty === difficulty;
-            return (
-              <button
-                key={difficulty}
-                type="button"
-                aria-pressed={active}
-                onClick={() => {
-                  setSelectedDifficulty(difficulty);
-                  setShowAll(false);
-                }}
-                className={`px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer ${
-                  active
-                    ? 'bg-foreground text-background'
-                    : 'bg-surface-subtle text-foreground/80 hover:bg-surface-hover'
-                }`}
-              >
+          </label>
+          <select
+            id="challenge-difficulty-filter"
+            value={selectedDifficulty}
+            onChange={(e) => {
+              setSelectedDifficulty(e.target.value);
+              setCurrentIndex(0);
+            }}
+            className="rounded-xl bg-surface border-2 border-input-border text-foreground px-3 py-1.5 text-xs font-bold focus:outline-none focus:border-ring cursor-pointer"
+          >
+            {['All', ...DIFFICULTIES].map((difficulty) => (
+              <option key={difficulty} value={difficulty}>
                 {difficulty}
-              </button>
-            );
-          })}
-
-          <span className="ml-auto text-xs text-muted-foreground tabular-nums">
-            Showing {visibleChallenges.length} of {filteredChallenges.length}
-          </span>
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 
-      {/* Challenge cards grid */}
-      {visibleChallenges.length > 0 ? (
-        <>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {visibleChallenges.map((challenge) => (
-              <ChallengeCard
-                key={challenge.id}
-                challenge={challenge}
-                onToggleComplete={onToggleChallenge}
-                onReroll={onRerollChallenge}
-                onStartFiveMinute={onStartFiveMinute}
-              />
-            ))}
-          </div>
+      {/* Single centered challenge card with blurred left/right edge previews */}
+      <div className="w-full flex-1 flex items-center">
+        {activeChallenge ? (
+          <div className="relative -mx-6 lg:-mx-10 w-[calc(100%+3rem)] lg:w-[calc(100%+5rem)] overflow-hidden py-4 flex items-center justify-center">
+            {/* Left blurred preview pinned to left screen edge */}
+            {prevChallenge && (
+              <div
+                aria-hidden="true"
+                className="hidden sm:block absolute left-0 top-1/2 -translate-y-1/2 -translate-x-[38%] w-[340px] lg:w-[420px] scale-90 blur-[3px] opacity-55 pointer-events-none select-none"
+              >
+                <ChallengeCard
+                  challenge={prevChallenge}
+                  onToggleComplete={onToggleChallenge}
+                />
+              </div>
+            )}
 
-          {hasHiddenChallenges && (
-            <div className="mt-6 text-center">
+            {/* Center active card + Left/Right slide buttons */}
+            <div className="relative z-10 flex items-center justify-center gap-3 sm:gap-5 px-3 sm:px-6">
               <button
                 type="button"
-                onClick={() => setShowAll((prev) => !prev)}
-                className="px-4 py-2 rounded-lg text-xs font-medium text-foreground/80 bg-surface border border-border hover:bg-surface-subtle transition-colors cursor-pointer"
+                onClick={handlePrev}
+                disabled={!canSlide}
+                aria-label="Previous challenge"
+                title="Previous challenge (←)"
+                className={`dose-circle-btn w-11 h-11 sm:w-14 sm:h-14 rounded-full flex items-center justify-center shrink-0 transition-all duration-150 ${
+                  canSlide
+                    ? 'cursor-pointer'
+                    : 'opacity-40 pointer-events-none'
+                }`}
               >
-                {showAll
-                  ? 'Show fewer challenges'
-                  : `Show ${filteredChallenges.length - INITIAL_VISIBLE_COUNT} more`}
+                <ArrowLeftIcon className="w-5 h-5 sm:w-6 sm:h-6" />
+              </button>
+
+              <div className="w-[min(calc(100vw-7.5rem),36rem)] sm:w-[min(calc(100vw-11rem),36rem)] shrink-0">
+                <div
+                  key={`${activeChallenge.id}-${safeIndex}`}
+                  className={slideAnimationClass}
+                >
+                  <ChallengeCard
+                    featured
+                    challenge={activeChallenge}
+                    onToggleComplete={onToggleChallenge}
+                    onReroll={onRerollChallenge}
+                    onStartFiveMinute={onStartFiveMinute}
+                  />
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleNext}
+                disabled={!canSlide}
+                aria-label="Next challenge"
+                title="Next challenge (→)"
+                className={`dose-circle-btn w-11 h-11 sm:w-14 sm:h-14 rounded-full flex items-center justify-center shrink-0 transition-all duration-150 ${
+                  canSlide
+                    ? 'cursor-pointer'
+                    : 'opacity-40 pointer-events-none'
+                }`}
+              >
+                <ArrowRightIcon className="w-5 h-5 sm:w-6 sm:h-6" />
               </button>
             </div>
-          )}
-        </>
-      ) : (
-        <div className="dose-card rounded-2xl bg-surface border border-border p-10 text-center">
-          <p className="text-sm font-medium text-foreground">
-            No challenges match these filters.
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Pick another category or reset to All.
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedCategory('All');
-              setSelectedDifficulty('All');
-            }}
-            className="mt-4 px-4 py-2 rounded-lg text-xs font-medium bg-primary text-primary-foreground hover:bg-primary-hover cursor-pointer transition-colors"
-          >
-            Reset filters
-          </button>
-        </div>
-      )}
+
+            {/* Right blurred preview pinned to right screen edge */}
+            {nextChallenge && (
+              <div
+                aria-hidden="true"
+                className="hidden sm:block absolute right-0 top-1/2 -translate-y-1/2 translate-x-[38%] w-[340px] lg:w-[420px] scale-90 blur-[3px] opacity-55 pointer-events-none select-none"
+              >
+                <ChallengeCard
+                  challenge={nextChallenge}
+                  onToggleComplete={onToggleChallenge}
+                />
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="dose-card w-full max-w-xl mx-auto rounded-2xl bg-surface border border-border p-10 text-center">
+            <p className="text-sm font-medium text-foreground">
+              {selectedCategory === 'All' && selectedDifficulty === 'All'
+                ? 'All daily challenges are completed!'
+                : 'No incomplete challenges match these filters.'}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {selectedCategory === 'All' && selectedDifficulty === 'All'
+                ? 'Nice work today — take a breather or check your Progress.'
+                : 'Pick another category or reset to All.'}
+            </p>
+            {(selectedCategory !== 'All' || selectedDifficulty !== 'All') && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCategory('All');
+                  setSelectedDifficulty('All');
+                  setCurrentIndex(0);
+                }}
+                className="mt-4 px-4 py-2 rounded-lg text-xs font-medium bg-primary text-primary-foreground hover:bg-primary-hover cursor-pointer transition-colors"
+              >
+                Reset filters
+              </button>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

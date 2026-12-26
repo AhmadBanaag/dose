@@ -42,18 +42,18 @@ function Home({
 
   const launcherItems = [
     {
-      id: 'challenges',
-      label: 'Daily Challenges',
-      icon: SparkleIcon,
-      iconWellClass:
-        'bg-[#caf0f8] text-[#0077b6] border-[#48cae4] dark:bg-[#0077b6] dark:text-[#e7fbff] dark:border-[#48cae4]',
-    },
-    {
       id: 'progress',
       label: 'Progress',
       icon: BarChartIcon,
       iconWellClass:
         'bg-[#ade8f4] text-[#023e8a] border-[#0096c7] dark:bg-[#0096c7] dark:text-[#e7fbff] dark:border-[#90e0ef]',
+    },
+    {
+      id: 'challenges',
+      label: 'Daily Challenges',
+      icon: SparkleIcon,
+      iconWellClass:
+        'bg-[#caf0f8] text-[#0077b6] border-[#48cae4] dark:bg-[#0077b6] dark:text-[#e7fbff] dark:border-[#48cae4]',
     },
     {
       id: 'projects',
@@ -89,7 +89,7 @@ function Home({
           </p>
         </div>
 
-        <div className="w-full max-w-[1160px] grid grid-cols-1 sm:grid-cols-3 gap-[clamp(0.75rem,2vw,1.5rem)]">
+        <div className="w-full max-w-[920px] grid grid-cols-1 sm:grid-cols-3 gap-[clamp(0.75rem,2vw,1.5rem)]">
           {launcherItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -100,9 +100,9 @@ function Home({
                 className="dose-card dose-channel group min-w-0 rounded-2xl bg-surface border-2 border-border p-[clamp(0.875rem,2vw,1.5rem)] flex flex-col items-center text-center transition-all duration-150 hover:-translate-y-1 active:translate-y-0 cursor-pointer"
               >
                 <div
-                  className={`w-[min(100%,20rem,34vh)] aspect-square rounded-2xl border-2 ${item.iconWellClass} flex items-center justify-center shadow-inner transition-transform duration-150 group-hover:scale-[1.03]`}
+                  className={`w-[min(100%,14rem,26vh)] aspect-square rounded-2xl border-2 ${item.iconWellClass} flex items-center justify-center shadow-inner transition-transform duration-150 group-hover:scale-[1.03]`}
                 >
-                  <Icon className="w-[52%] h-[52%]" />
+                  <Icon className="w-[48%] h-[48%]" />
                 </div>
 
                 <span className="mt-[clamp(0.75rem,2.5vh,1.75rem)] text-[clamp(1rem,1.9vw,1.5rem)] font-bold tracking-tight text-foreground leading-snug">

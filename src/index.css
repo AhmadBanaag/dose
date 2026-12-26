@@ -278,6 +278,37 @@
   filter: drop-shadow(0 -2px 6px rgba(0, 180, 216, 0.5));
 }
 
+/* Directional slide animations for single-card carousels */
+@keyframes dose-slide-next {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes dose-slide-prev {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-dose-slide-next {
+  animation: dose-slide-next 200ms ease-out;
+}
+
+.animate-dose-slide-prev {
+  animation: dose-slide-prev 200ms ease-out;
+}
+
 /* Respect OS reduced-motion preferences */
 @media (prefers-reduced-motion: reduce) {
   *,

@@ -1,8 +1,13 @@
 import { useEffect, useState } from 'react';
 import AddTaskModal from './components/AddTaskModal.jsx';
+import BottomDockNav from './components/BottomDockNav.jsx';
 import CreateProjectModal from './components/CreateProjectModal.jsx';
 import FiveMinuteModal from './components/FiveMinuteModal.jsx';
-import Sidebar from './components/Sidebar.jsx';
+import {
+  BarChartIcon,
+  FolderIcon,
+  SparkleIcon,
+} from './components/Icons.jsx';
 import {
   DEFAULT_SETTINGS,
   INITIAL_CHALLENGES,
@@ -13,6 +18,25 @@ import Home from './pages/Home.jsx';
 import MyProjects from './pages/MyProjects.jsx';
 import Progress from './pages/Progress.jsx';
 import Settings from './pages/Settings.jsx';
+
+const DOCK_CONFIG = {
+  challenges: {
+    left: { id: 'progress', label: 'Progress', icon: BarChartIcon },
+    right: { id: 'projects', label: 'Projects', icon: FolderIcon },
+  },
+  progress: {
+    left: { id: 'challenges', label: 'Daily Challenges', icon: SparkleIcon },
+    right: { id: 'projects', label: 'Projects', icon: FolderIcon },
+  },
+  projects: {
+    left: { id: 'progress', label: 'Progress', icon: BarChartIcon },
+    right: { id: 'challenges', label: 'Daily Challenges', icon: SparkleIcon },
+  },
+  settings: {
+    left: { id: 'progress', label: 'Progress', icon: BarChartIcon },
+    right: { id: 'projects', label: 'Projects', icon: FolderIcon },
+  },
+};
 
 function App() {
   const [activePage, setActivePage] = useState('home');
@@ -107,13 +131,13 @@ function App() {
       prev.map((project) =>
         project.id === projectId
           ? {
-              ...project,
-              tasks: project.tasks.map((task) =>
-                task.id === taskId
-                  ? { ...task, completed: !task.completed }
-                  : task
-              ),
-            }
+            ...project,
+            tasks: project.tasks.map((task) =>
+              task.id === taskId
+                ? { ...task, completed: !task.completed }
+                : task
+            ),
+          }
           : project
       )
     );
@@ -145,19 +169,21 @@ function App() {
     setSettings((prev) => ({ ...prev, ...partial }));
   };
 
+  const handleNavigate = (nextPage) => {
+    if (nextPage === activePage) return;
+    setActivePage(nextPage);
+  };
+
   const isHome = activePage === 'home';
+  const dockConfig = DOCK_CONFIG[activePage];
 
   return (
     <div className="dose-backdrop h-screen w-screen flex overflow-hidden bg-background text-foreground transition-colors duration-200">
-      {!isHome && (
-        <Sidebar activePage={activePage} onNavigate={setActivePage} />
-      )}
-
       <main
         className={`flex-1 h-full overflow-x-hidden ${
           isHome
             ? 'overflow-hidden p-0'
-            : 'overflow-y-auto px-6 py-7 lg:px-10 lg:py-8'
+            : 'overflow-y-auto px-6 py-7 pb-28 lg:px-10 lg:py-8 lg:pb-28'
         }`}
       >
         {activePage === 'home' && (
@@ -180,7 +206,7 @@ function App() {
                 projectId: projects[0]?.id || null,
               })
             }
-            onNavigate={setActivePage}
+            onNavigate={handleNavigate}
           />
         )}
 
@@ -225,6 +251,14 @@ function App() {
           />
         )}
       </main>
+
+      {!isHome && dockConfig && (
+        <BottomDockNav
+          leftItem={dockConfig.left}
+          rightItem={dockConfig.right}
+          onNavigate={handleNavigate}
+        />
+      )}
 
       {/* Modals */}
       <FiveMinuteModal
