@@ -9,6 +9,7 @@ import {
   SparkleIcon,
 } from './components/Icons.jsx';
 import {
+  BONUS_CHALLENGES,
   DEFAULT_SETTINGS,
   INITIAL_CHALLENGES,
   INITIAL_PROJECTS,
@@ -18,6 +19,38 @@ import Home from './pages/Home.jsx';
 import MyProjects from './pages/MyProjects.jsx';
 import Progress from './pages/Progress.jsx';
 import Settings from './pages/Settings.jsx';
+
+const DAILY_ROLL_STORAGE_KEY = 'dose_daily_roll_next_at';
+
+function getNextMidnightMs() {
+  const next = new Date();
+  next.setHours(24, 0, 0, 0);
+  return next.getTime();
+}
+
+function readStoredNextRollAt() {
+  try {
+    const raw = window.localStorage.getItem(DAILY_ROLL_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = Number(raw);
+    if (!Number.isFinite(parsed) || parsed <= Date.now()) {
+      window.localStorage.removeItem(DAILY_ROLL_STORAGE_KEY);
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function shuffleItems(list) {
+  const copy = [...list];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
 
 const DOCK_CONFIG = {
   challenges: {
@@ -41,6 +74,7 @@ const DOCK_CONFIG = {
 function App() {
   const [activePage, setActivePage] = useState('home');
   const [challenges, setChallenges] = useState(INITIAL_CHALLENGES);
+  const [nextRollAt, setNextRollAt] = useState(readStoredNextRollAt);
   const [todayChallengeId, setTodayChallengeId] = useState(INITIAL_CHALLENGES[0].id);
   const [projects, setProjects] = useState(INITIAL_PROJECTS);
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
@@ -124,6 +158,50 @@ function App() {
         return item;
       });
     });
+  };
+
+  // Once-a-day roll: keep completed challenges for XP/Progress, swap every incomplete task with fresh ones.
+  const handleRollAllDailyChallenges = () => {
+    const now = Date.now();
+    if (nextRollAt && now < nextRollAt) return;
+
+    setChallenges((prev) => {
+      const completedItems = prev.filter((c) => c.completed);
+      const currentIncomplete = prev.filter((c) => !c.completed);
+      const currentIncompleteIds = new Set(currentIncomplete.map((c) => c.id));
+      const completedIds = new Set(completedItems.map((c) => c.id));
+
+      const fullPool = [...INITIAL_CHALLENGES, ...BONUS_CHALLENGES];
+      const freshCandidates = shuffleItems(
+        fullPool.filter(
+          (c) => !currentIncompleteIds.has(c.id) && !completedIds.has(c.id)
+        )
+      );
+      const fallbackCandidates = shuffleItems(
+        fullPool.filter((c) => !completedIds.has(c.id))
+      );
+
+      const targetCount = Math.max(currentIncomplete.length, 10);
+      const chosen = [...freshCandidates, ...fallbackCandidates]
+        .filter(
+          (item, idx, arr) => arr.findIndex((x) => x.id === item.id) === idx
+        )
+        .slice(0, targetCount)
+        .map((item) => ({ ...item, completed: false }));
+
+      return [...completedItems, ...chosen];
+    });
+
+    const resetTimestamp = getNextMidnightMs();
+    setNextRollAt(resetTimestamp);
+    try {
+      window.localStorage.setItem(
+        DAILY_ROLL_STORAGE_KEY,
+        String(resetTimestamp)
+      );
+    } catch {
+      // Ignore storage failures in restricted contexts.
+    }
   };
 
   const handleToggleTask = (projectId, taskId) => {
@@ -213,6 +291,8 @@ function App() {
         {activePage === 'challenges' && (
           <DailyChallenges
             challenges={challenges}
+            nextRollAt={nextRollAt}
+            onRollAllChallenges={handleRollAllDailyChallenges}
             onToggleChallenge={handleToggleChallenge}
             onRerollChallenge={handleRerollChallengeCard}
             onStartFiveMinute={setFiveMinuteItem}

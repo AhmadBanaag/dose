@@ -1,10 +1,24 @@
 import { useCallback, useEffect, useState } from 'react';
 import ChallengeCard from '../components/ChallengeCard.jsx';
-import { ArrowLeftIcon, ArrowRightIcon } from '../components/Icons.jsx';
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  DiceIcon,
+} from '../components/Icons.jsx';
 import { CHALLENGE_CATEGORIES, DIFFICULTIES } from '../data/mockData.js';
+
+function formatCountdown(remainingMs) {
+  const totalSeconds = Math.max(0, Math.ceil(remainingMs / 1000));
+  const hours = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+  const minutes = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+  const seconds = String(totalSeconds % 60).padStart(2, '0');
+  return `${hours}:${minutes}:${seconds}`;
+}
 
 function DailyChallenges({
   challenges,
+  nextRollAt,
+  onRollAllChallenges,
   onToggleChallenge,
   onRerollChallenge,
   onStartFiveMinute,
@@ -13,6 +27,19 @@ function DailyChallenges({
   const [selectedDifficulty, setSelectedDifficulty] = useState('All');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [slideDirection, setSlideDirection] = useState('next');
+  const [now, setNow] = useState(() => Date.now());
+
+  const remainingMs = nextRollAt ? Math.max(0, nextRollAt - now) : 0;
+  const isCooldownActive = remainingMs > 0;
+
+  useEffect(() => {
+    if (!nextRollAt || nextRollAt <= Date.now()) return undefined;
+    setNow(Date.now());
+    const timer = window.setInterval(() => {
+      setNow(Date.now());
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [nextRollAt]);
 
   const filteredChallenges = challenges.filter((challenge) => {
     if (challenge.completed) return false;
@@ -229,6 +256,36 @@ function DailyChallenges({
             )}
           </div>
         )}
+      </div>
+
+      {/* Centered once-a-day dice roll button + countdown under the center task card */}
+      <div className="shrink-0 mt-5 flex justify-center">
+        <button
+          type="button"
+          onClick={() => {
+            if (isCooldownActive) return;
+            onRollAllChallenges?.();
+            setCurrentIndex(0);
+          }}
+          disabled={isCooldownActive}
+          aria-label={
+            isCooldownActive
+              ? `Next roll in ${formatCountdown(remainingMs)}`
+              : "Roll today's tasks"
+          }
+          className={`dose-card inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full border-2 text-xs font-bold transition-all duration-150 tabular-nums ${
+            isCooldownActive
+              ? 'bg-surface-subtle border-border text-muted-foreground cursor-not-allowed'
+              : 'bg-primary border-primary text-primary-foreground hover:bg-primary-hover hover:-translate-y-0.5 active:translate-y-0 cursor-pointer'
+          }`}
+        >
+          <DiceIcon className="w-4 h-4 shrink-0" />
+          <span>
+            {isCooldownActive
+              ? `Next roll in ${formatCountdown(remainingMs)}`
+              : "Roll today's tasks"}
+          </span>
+        </button>
       </div>
     </div>
   );
